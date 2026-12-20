@@ -24,12 +24,12 @@ Requires **Python 3.6+** (no external `pip` packages needed).
 
 **Basic extraction:**
 ```bash
-python3 lg_aee_decrypt.py db.fatal.00.HW_Reboot.dbg
+python3 lg_aee_extractor.py db.fatal.00.HW_Reboot.dbg
 ```
 
 **Custom output folder and ZIP filename:**
 ```bash
-python3 lg_aee_decrypt.py log.dbg -o extracted_logs -z clean_archive.zip
+python3 lg_aee_extractor.py log.dbg -o extracted_logs -z clean_archive.zip
 ```
 
 ## Extracted Logs Overview
