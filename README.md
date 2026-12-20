@@ -9,6 +9,9 @@ Standard MediaTek AEE extractors fail on LG devices with corrupted ZIP errors. B
 2. **Filename Obfuscation:** Internal filenames are reversed, split into 3 interleaved chunks, and separated by static delimiters (`SdxSA`, `SlneO`, `taZP`, etc.), with `SYS_` prefixes converted to `_Y` suffixes.
 3. **ZipCrypto Encryption:** Individual log entries inside the archive are encrypted with traditional ZipCrypto using a static password (`Z8wQh6o3`).
 
+## ZipCrypto Password Discovery:
+While analyzing LG's libaed.so in Ghidra, we found that the archive packaging function calls zipOpenNewFileInZip3 using a pointer derived from the internal symbol &ae_db_xx_secret (initialized from the err_code string). By tracing the obfuscation routine applied to this buffer prior to encryption, we uncovered the final 8-character password (Z8wQh6o3) used to unlock all internal crash logs.
+
 ## How to Pull `.dbg` Logs from Your Device
 When diagnosing bootloops or kernel panics, pull the fatal dump directory via ADB, TWRP/OrangeFox, or `mtkclient`:
 ```bash
