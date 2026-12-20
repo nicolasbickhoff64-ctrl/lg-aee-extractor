@@ -170,8 +170,118 @@ python3 lg_aee_extractor.py log.dbg -o extracted_logs
 ### Custom Output Directory and ZIP Filename
 
 ```bash
-python3 lg_aee_extractor.py log
+python3 lg_aee_extractor.py log.dbg -o extracted_logs -z clean_archive.zip
 ```
+
+### Command-Line Arguments
+
+| Argument | Description |
+|---|---|
+| `dbg` | Input LG AEE `.dbg` file |
+| `-h`, `--help` | Display help information |
+| `-z ZIP` | Output clean ZIP filename |
+| `-o OUT` | Extraction output directory |
+| `-p PWD` | Manually supplied password |
+
+---
+
+## Extracted Files
+
+The extractor provides access to internal AEE debugging files.
+
+| File | Description |
+|---|---|
+| `__exp_main.txt` | Exception summary, build information, timestamps, and hardware registers |
+| `SYS_LAST_KMSG` | Kernel log buffer before the crash or reboot |
+| `SYS_REBOOT_REASON` | Reboot reason and related hardware information |
+| `SYS_ANRDOID_LOG_ALL` | Android system and crash log buffer |
+| `SYS_PSTORE_RAW` | Persistent storage dump |
+| `SYS_RAMCONSOLE_RAW` | RAM console dump |
+| `SYS_VERSION_INFO` | System and build version information |
+| `ZAEE_LOG` | AEE debugging information |
+| `ZZ_INTERNAL` | Internal AEE information |
+
+The exact contents depend on the dump and device firmware.
+
+---
+
+## Compatibility
+
+### Confirmed Testing
+
+| Device | Model | SoC | Status |
+|---|---|---|---|
+| LG K8+ | LM-X120BMW | MediaTek MT6739 | Successfully tested |
+
+### Additional Devices to Investigate
+
+Other LG MediaTek devices may use related AEE implementations.
+
+Potential devices for future testing:
+
+- LG K10
+- LG K40
+- LG K50
+- LG Q60
+
+> Compatibility with these additional devices has not yet been verified. Different firmware versions and variants may use different obfuscation keys, filename transformations, or password-generation behavior.
+
+---
+
+## Demo
+
+Successfully tested on an LG K8+.
+
+The extractor recovered the archive and extracted **21 internal files**.
+
+![LG AEE Extractor demonstration](https://github.com/user-attachments/assets/f38e532a-addf-4ac1-be66-c026a16b13d8)
+
+---
+
+## Contributing
+
+Contributions, compatibility reports, and additional test cases are welcome!
+
+If you own an LG MediaTek device and have access to an AEE `.dbg` dump, you can help investigate compatibility.
+
+Useful contributions include:
+
+- Testing on additional LG MediaTek devices.
+- Reporting extraction errors.
+- Identifying firmware-specific differences.
+- Investigating alternative XOR keys or filename transformations.
+- Improving documentation.
+- Submitting fixes and pull requests.
+
+When reporting compatibility, please include:
+
+- Device model.
+- SoC information.
+- Android version.
+- Firmware version, if available.
+- Extraction result or error message.
+
+**Privacy warning:** AEE dumps may contain device identifiers, system information, logs, and other sensitive information. Check and sanitize dumps before sharing them publicly.
+
+---
+
+## Credits
+
+Developed through reverse engineering of LG's customized `libaed.so`, with AI assistance during code analysis, interpretation, and Python implementation.
+
+The reverse-engineering investigation, analysis of the proprietary format, integration, and validation were performed as part of this project.
+
+Successfully tested on an LG K8+ (LM-X120BMW / MT6739).
+
+---
+
+## License
+
+See the repository's `LICENSE` file for licensing information.
+
+---
+
+**Repository:** [nicolasbickhoff64-ctrl/lg-aee-extractor](https://github.com/nicolasbickhoff64-ctrl/lg-aee-extractor)
 
 ## Demo Image of Tool
 <img width="698" height="498" alt="image" src="https://github.com/user-attachments/assets/f38e532a-addf-4ac1-be66-c026a16b13d8" />
