@@ -197,7 +197,7 @@ Please do not upload raw crash dumps publicly without checking them for personal
 ## Credits
 
 - **Nicolas Bickhoff:** Reverse engineering, Ghidra investigation, implementation, testing, and project development.
-- **OpenAI ChatGPT:** AI-assisted code development and technical analysis.
+- **Google Gemini:** AI-assisted code development and technical analysis.
 
 ## License
 
