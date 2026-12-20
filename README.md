@@ -282,6 +282,3 @@ See the repository's `LICENSE` file for licensing information.
 ---
 
 **Repository:** [nicolasbickhoff64-ctrl/lg-aee-extractor](https://github.com/nicolasbickhoff64-ctrl/lg-aee-extractor)
-
-## Demo Image of Tool
-<img width="698" height="498" alt="image" src="https://github.com/user-attachments/assets/f38e532a-addf-4ac1-be66-c026a16b13d8" />
