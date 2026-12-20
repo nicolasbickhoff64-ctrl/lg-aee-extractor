@@ -40,5 +40,9 @@ Once extracted, you get full access to critical debugging files:
 ## Contributing
 Tested on **LG K8+ (LMX120BMW - MT6739)**. If you encounter newer/older LG MediaTek devices with different XOR keys, passwords, or filename delimiters, feel free to open a Pull Request or fork this repository!
 
+## Demo Image of Tool
+<img width="698" height="498" alt="image" src="https://github.com/user-attachments/assets/f38e532a-addf-4ac1-be66-c026a16b13d8" />
+
+
 ## Credits
 This script was generated with AI help, but works perfectly to extract LG MediaTek AEE files (`.dbg`).
