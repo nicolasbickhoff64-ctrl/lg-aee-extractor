@@ -171,6 +171,7 @@ python3 lg_aee_extractor.py log.dbg -o extracted_logs
 
 ```bash
 python3 lg_aee_extractor.py log
+```
 
 ## Demo Image of Tool
 <img width="698" height="498" alt="image" src="https://github.com/user-attachments/assets/f38e532a-addf-4ac1-be66-c026a16b13d8" />
