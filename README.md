@@ -5,9 +5,9 @@ A standalone, zero-dependency Python tool to decrypt, deobfuscate, and extract p
 ![Python](https://img.shields.io/badge/Python-3.6%2B-blue)
 ![Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen)
 ![Platform](https://img.shields.io/badge/Platform-LG%20MediaTek-orange)
-![Status](https://img.shields.io/badge/Testing-LG%20K8%2B-success)
+![Testing](https://img.shields.io/badge/Tested%20On-LG%20K8%2B-success)
 
-**Confirmed device:** LG K8+ (LM-X120BMW / MediaTek MT6739).
+**Confirmed testing:** LG K8+ (LM-X120BMW / MediaTek MT6739).
 
 ---
 
@@ -21,18 +21,20 @@ ERROR: ZIP corrupted
 
 This project was created to investigate and overcome LG's additional obfuscation and encryption layers.
 
-By reverse-engineering LG's customized `libaed.so` with Ghidra, we identified the archive processing routines and implemented a standalone Python extractor capable of recovering the ZIP structure and extracting the internal crash logs.
+By reverse-engineering LG's customized `libaed.so` using Ghidra, we investigated the archive processing routines and developed a standalone Python extractor capable of recovering the ZIP structure and extracting internal crash logs.
+
+The tool was successfully tested on an LG K8+ dump, extracting 21 internal files.
 
 ## How Does It Work?
 
-The investigation identified three additional processing layers:
+The reverse-engineering investigation identified three additional processing layers in LG's customized AEE archive format.
 
 ### 1. Header & Footer XOR Obfuscation
 
 LG applies a static 16-byte XOR key:
 
 ```python
-b"\xba\xa7*Qao\x15\x178\xdaMT6573"
+XOR_KEY = b"\xba\xa7*Qao\x15\x178\xdaMT6573"
 ```
 
 The transformation affects specific archive regions:
@@ -40,7 +42,7 @@ The transformation affects specific archive regions:
 - First `0x100` bytes (256 bytes).
 - Last `0x1000` bytes (4096 bytes).
 
-This conceals recognizable ZIP structures, including:
+These transformations conceal recognizable ZIP structures, including:
 
 - `PK\x03\x04` — ZIP Local File Header.
 - `PK\x05\x06` — ZIP End of Central Directory (EOCD).
@@ -49,30 +51,38 @@ The extractor reverses these transformations to recover the archive structure.
 
 ### 2. Filename Obfuscation
 
-Internal filenames are transformed using LG-specific routines:
+Internal filenames are transformed using LG-specific routines.
 
-- Filename data reversal.
-- Splitting into three interleaved chunks.
-- Static delimiters such as `SdxSA`, `SlneO`, and `taZP`.
-- Conversion of certain `SYS_` prefixes into `_Y` suffixes.
+The identified transformations include:
 
-The extractor reverses these transformations to restore the original filenames.
+- Reversing filename data.
+- Splitting filename content into three interleaved chunks.
+- Inserting static delimiters such as `SdxSA`, `SlneO`, and `taZP`.
+- Converting certain `SYS_` prefixes into `_Y` suffixes.
+
+The extractor reverses these transformations to restore recognizable filenames.
 
 ### 3. ZipCrypto Encryption
 
 Individual archive entries are encrypted using traditional ZipCrypto.
 
-By analyzing LG's archive packaging implementation and tracing the relevant `zipOpenNewFileInZip3` calls, we identified the password-generation mechanism associated with the internal `ae_db_xx_secret` symbol.
+The current implementation uses the following default password:
 
-The password is derived from the encoded `err_code` through LG's obfuscation routine.
+```python
+ZIP_PWD = b"Z8wQh6o3"
+```
 
-This allows the extractor to decrypt individual entries instead of merely recovering the ZIP container.
+A custom password can also be supplied using the `-p` / `--pwd` command-line argument.
+
+During reverse engineering of LG's customized `libaed.so`, we investigated the internal `ae_db_xx_secret` symbol and the password-generation logic associated with the `err_code` string.
+
+The current script uses a fixed default password rather than deriving it dynamically from `err_code` during execution.
 
 ---
 
 ## Password Discovery
 
-One of the most important discoveries was the password-generation mechanism.
+One of the important discoveries during this project was the password-generation mechanism.
 
 While analyzing LG's customized `libaed.so` in Ghidra, we identified the archive packaging function and its use of:
 
@@ -86,7 +96,9 @@ The function receives a pointer derived from the internal symbol:
 ae_db_xx_secret
 ```
 
-By tracing how this buffer is initialized from the `err_code` string and transformed before encryption, we identified how LG generates the final 8-character ZipCrypto password.
+By tracing the initialization and obfuscation routines associated with this buffer, we investigated how LG generates the ZipCrypto password.
+
+The current extractor implements the recovered default password and supports manually supplied passwords.
 
 ---
 
@@ -94,11 +106,12 @@ By tracing how this buffer is initialized from the `err_code` string and transfo
 
 - Recover LG-obfuscated ZIP archive structures.
 - Reverse header and footer XOR transformations.
-- Decode LG-obfuscated filenames.
-- Handle traditional ZipCrypto-encrypted entries.
-- Derive the decryption password from the encoded `err_code`.
-- Extract internal AEE crash logs.
+- Decode LG-obfuscated internal filenames.
+- Decrypt traditional ZipCrypto-protected entries.
+- Support a default and manually supplied password.
+- Decompress DEFLATE-compressed entries.
 - Generate a clean ZIP archive.
+- Extract internal AEE crash logs.
 - Zero external Python dependencies.
 - Command-line interface.
 
@@ -131,21 +144,29 @@ The `.dbg` file should be inside the corresponding dump directory.
 
 ---
 
-## Installation
-
-### Requirements
+## Requirements
 
 - Python 3.6 or newer.
 - No external `pip` packages required.
+- Linux, Windows, or another environment with compatible Python support.
+
+---
+
+## Installation
 
 ### Clone the Repository
 
 ```bash
 git clone https://github.com/nicolasbickhoff64-ctrl/lg-aee-extractor.git
+```
+
+Enter the project directory:
+
+```bash
 cd lg-aee-extractor
 ```
 
-### Check the Help Menu
+Display the command-line help:
 
 ```bash
 python3 lg_aee_extractor.py -h
@@ -173,21 +194,29 @@ python3 lg_aee_extractor.py log.dbg -o extracted_logs
 python3 lg_aee_extractor.py log.dbg -o extracted_logs -z clean_archive.zip
 ```
 
+### Custom ZipCrypto Password
+
+```bash
+python3 lg_aee_extractor.py log.dbg -p YOUR_PASSWORD
+```
+
 ### Command-Line Arguments
 
 | Argument | Description |
 |---|---|
 | `dbg` | Input LG AEE `.dbg` file |
 | `-h`, `--help` | Display help information |
-| `-z ZIP` | Output clean ZIP filename |
-| `-o OUT` | Extraction output directory |
-| `-p PWD` | Manually supplied password |
+| `-z ZIP`, `--zip ZIP` | Output clean ZIP filename |
+| `-o OUT`, `--out OUT` | Extraction output directory |
+| `-p PWD`, `--pwd PWD` | ZipCrypto password |
 
 ---
 
 ## Extracted Files
 
 The extractor provides access to internal AEE debugging files.
+
+Some examples include:
 
 | File | Description |
 |---|---|
@@ -217,14 +246,46 @@ The exact contents depend on the dump and device firmware.
 
 Other LG MediaTek devices may use related AEE implementations.
 
-Potential devices for future testing:
+Potential devices for future testing include:
 
 - LG K10
 - LG K40
 - LG K50
 - LG Q60
 
-> Compatibility with these additional devices has not yet been verified. Different firmware versions and variants may use different obfuscation keys, filename transformations, or password-generation behavior.
+> Compatibility with these additional devices has not yet been verified. Different firmware versions and device variants may use different obfuscation keys, filename transformations, or password-generation behavior.
+
+---
+
+## Test Results
+
+A clean clone of the repository was tested using:
+
+```bash
+git clone https://github.com/nicolasbickhoff64-ctrl/lg-aee-extractor --depth 1
+cd lg-aee-extractor
+python3 lg_aee_extractor.py -h
+```
+
+A real LG K8+ AEE dump was then processed:
+
+```bash
+python3 lg_aee_extractor.py ../log.dbg -o logs -z clean.zip
+```
+
+Result:
+
+```text
+[*] Clean ZIP archive created: 'clean.zip'
+
+[+] ... 21 files -> EXTRACTED!
+
+[SUCCESS] Extracted 21 files into 'logs/'!
+```
+
+**Result: 21 internal files successfully extracted.**
+
+This test confirms the implementation works with the tested LG K8+ dump. It does not establish compatibility with every LG MediaTek device.
 
 ---
 
@@ -232,7 +293,7 @@ Potential devices for future testing:
 
 Successfully tested on an LG K8+.
 
-The extractor recovered the archive and extracted **21 internal files**.
+The extractor recovered the archive and extracted 21 internal files.
 
 ![LG AEE Extractor demonstration](https://github.com/user-attachments/assets/f38e532a-addf-4ac1-be66-c026a16b13d8)
 
@@ -261,7 +322,7 @@ When reporting compatibility, please include:
 - Firmware version, if available.
 - Extraction result or error message.
 
-**Privacy warning:** AEE dumps may contain device identifiers, system information, logs, and other sensitive information. Check and sanitize dumps before sharing them publicly.
+**Privacy warning:** AEE dumps may contain device identifiers, system information, logs, and other potentially sensitive information. Inspect and sanitize dumps before sharing them publicly.
 
 ---
 
