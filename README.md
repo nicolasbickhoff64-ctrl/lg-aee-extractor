@@ -166,7 +166,8 @@ This confirms successful extraction from the tested dump. Other devices and firm
 
 ## Demo
 
-![LG MediaTek AEE Extractor Demo](https://github.com/user-attachments/assets/f38e532a-addf-4ac1-be66-c026a16b13d8)
+<img width="691" height="570" alt="image" src="https://github.com/user-attachments/assets/e71fc102-9c04-4144-af16-fda1a715346b" />
+
 
 ## Compatibility
 
